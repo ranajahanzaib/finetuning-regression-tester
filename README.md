@@ -217,9 +217,9 @@ Target extraction instances expect a strict JSON record matching `Product`:
 ### Metric Definitions
 
 - **Accuracy**: Successful graded cases divided by valid cases for that model.
-- **Accuracy Change ($\Delta$)**: Paired adapted accuracy minus baseline accuracy on cases valid for both models.
-- **Retention Rate**: Preserved successes divided by baseline successes ($N_{\text{preserved}} / N_{\text{base\_pass}}$). Undefined if baseline successes are zero.
-- **Forgetting Rate**: Regressions divided by baseline successes ($N_{\text{regressions}} / N_{\text{base\_pass}}$). Undefined if baseline successes are zero.
+- **Accuracy Change**: Paired adapted accuracy minus baseline accuracy on cases valid for both models (`adapted_accuracy - baseline_accuracy`).
+- **Retention Rate**: Preserved successes divided by baseline successes (`preserved_successes / baseline_successes`). Undefined if baseline successes are zero.
+- **Forgetting Rate**: Regressions divided by baseline successes (`regressions / baseline_successes`). Undefined if baseline successes are zero.
 
 > [!NOTE]
 > Operational regressions reflect observed pass-to-fail transitions on the specific evaluation set, not a theoretical proof of permanent capability erasure. Small sample sizes are exploratory and do not warrant generalized claims about a model's latent weights. See [methodology](docs/methodology.md) and [limitations](docs/limitations.md).
