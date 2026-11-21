@@ -342,6 +342,39 @@ def test_demo_command_uses_labeled_checked_in_fixtures(tmp_path):
     assert comparison["demo_data"] is True
     assert manifest["demo_data"] is True
     assert "DEMO DATA" in (output / "report.html").read_text()
+    assert (output / "baseline_results.jsonl.config.json").is_file()
+    assert (output / "adapted_results.jsonl.config.json").is_file()
+
+    # Recomparing demo results with compare command succeeds thanks to sidecars.
+    recomp_path = output / "recomputed.json"
+    comp_result = CliRunner().invoke(
+        app,
+        [
+            "compare",
+            "--baseline",
+            str(output / "baseline_results.jsonl"),
+            "--adapted",
+            str(output / "adapted_results.jsonl"),
+            "--output",
+            str(recomp_path),
+        ],
+    )
+    assert comp_result.exit_code == 0, comp_result.output
+    assert recomp_path.is_file()
+
+
+def test_percent_formatting_distinguishes_accuracy_and_change():
+    from finetuning_regression_tester.report import _pct
+
+    assert _pct(0.5) == "50.0%"
+    assert _pct(1.0) == "100.0%"
+    assert _pct(0.0) == "0.0%"
+    assert _pct(None) == "N/A"
+    assert _pct(0.0, signed=True) == "+0.0%"
+    assert _pct(0.25, signed=True) == "+25.0%"
+    assert _pct(-0.15, signed=True) == "-15.0%"
+    assert _pct(1.0, signed=True) == "+100.0%"
+    assert _pct(-1.0, signed=True) == "-100.0%"
 
 
 def test_validator_detects_train_target_contamination(tmp_path):

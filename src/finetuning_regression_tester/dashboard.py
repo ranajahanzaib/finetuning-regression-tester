@@ -92,24 +92,27 @@ def _render_dashboard(comparison_path: Path, demo: bool = False) -> None:
     time_cols = st.columns(4)
     timings = comparison.get("timings", {})
     time_cols[0].metric("Training duration", _seconds(timings.get("training_seconds")))
-    time_cols[1].metric(
-        "Evaluation duration",
-        _seconds(
-            (timings.get("baseline_evaluation_seconds") or 0)
-            + (timings.get("adapted_evaluation_seconds") or 0)
-        ),
+    base_eval = timings.get("baseline_evaluation_seconds")
+    adapted_eval = timings.get("adapted_evaluation_seconds")
+    total_eval = (
+        (base_eval or 0) + (adapted_eval or 0)
+        if (base_eval is not None or adapted_eval is not None)
+        else None
     )
+    time_cols[1].metric("Evaluation duration", _seconds(total_eval))
     time_cols[2].metric(
         "Valid base / adapted",
         f"{summary.get('baseline_valid', summary['paired_valid'])} / "
         f"{summary.get('adapted_valid', summary['paired_valid'])}",
     )
     time_cols[3].caption("Dataset hashes")
-    time_cols[3].write(manifest.get("dataset_hashes", "Not recorded"))
+    time_cols[3].write(
+        manifest.get("dataset_hashes", comparison.get("dataset_hashes", "Not recorded"))
+    )
     capabilities = comparison["capabilities"]
     names = list(capabilities)
-    z = [[capabilities[name]["accuracy_change"] for name in names]]
-    text = [[_percent(value) for value in z[0]]]
+    z = [[capabilities[name]["accuracy_change"]] for name in names]
+    text = [[_percent(capabilities[name]["accuracy_change"], signed=True)] for name in names]
     fig = go.Figure(
         go.Heatmap(
             z=z,
@@ -284,8 +287,10 @@ def _render_dashboard(comparison_path: Path, demo: bool = False) -> None:
     )
 
 
-def _percent(value: float | int | None) -> str:
-    return "N/A" if value is None else f"{value:.1%}"
+def _percent(value: float | int | None, *, signed: bool = False) -> str:
+    if value is None:
+        return "N/A"
+    return f"{value:+.1%}" if signed else f"{value:.1%}"
 
 
 def _seconds(value: float | int | None) -> str:

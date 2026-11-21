@@ -549,7 +549,9 @@ def demo(output: Path = typer.Option(Path("demo-results"), "--output")) -> None:
     fixture_dir = Path(__file__).parent / "fixtures" / "demo"
     fixture_files = (
         "baseline_results.jsonl",
+        "baseline_results.jsonl.config.json",
         "adapted_results.jsonl",
+        "adapted_results.jsonl.config.json",
         "comparison.json",
         "manifest.json",
     )
@@ -642,6 +644,18 @@ def run(
             raise RuntimeError(
                 "Baseline inference produced no gradeable responses; results are inconclusive"
             )
+        base_config = {
+            "model": cfg.model.model_dump(),
+            "decoding": cfg.decoding.model_dump(),
+            "cases_hash": manifest["evaluation_cases_hash"],
+            "adapter": None,
+            "resolved_model_revision": baseline_runner.resolved_revision,
+            "dataset_hashes": manifest["dataset_hashes"],
+            "dataset_seed": dataset_metadata.get("seed"),
+            "dataset_version": dataset_metadata.get("generator_version"),
+            "environment": _environment_provenance(),
+        }
+        write_json(run_dir / "baseline_results.jsonl.config.json", base_config)
         manifest["stages"]["baseline"] = "complete"
         write_json(run_dir / "manifest.json", manifest)
         adapter = run_dir / "adapter"
@@ -659,6 +673,19 @@ def run(
             raise RuntimeError(
                 "Adapted inference produced no gradeable responses; comparison is incomplete"
             )
+        adapted_config = {
+            "model": cfg.model.model_dump(),
+            "decoding": cfg.decoding.model_dump(),
+            "cases_hash": manifest["evaluation_cases_hash"],
+            "adapter": str(adapter.resolve()),
+            "training_config": cfg.training.model_dump(),
+            "resolved_model_revision": adapted_runner.resolved_revision,
+            "dataset_hashes": manifest["dataset_hashes"],
+            "dataset_seed": dataset_metadata.get("seed"),
+            "dataset_version": dataset_metadata.get("generator_version"),
+            "environment": _environment_provenance(),
+        }
+        write_json(run_dir / "adapted_results.jsonl.config.json", adapted_config)
         manifest["stages"]["adapted_evaluation"] = "complete"
         write_json(run_dir / "manifest.json", manifest)
         comp = compare(base, adapted)

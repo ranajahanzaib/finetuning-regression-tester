@@ -53,7 +53,7 @@ def export_reports(comparison_path: Path, output: Path) -> list[Path]:
             f"- Paired cases: {summary['paired_valid']} / {summary['total_cases']}",
             f"- Baseline accuracy: {_pct(summary['baseline_accuracy'])} ({summary.get('baseline_valid', summary['paired_valid'])} valid)",
             f"- Adapted accuracy: {_pct(summary['adapted_accuracy'])} ({summary.get('adapted_valid', summary['paired_valid'])} valid)",
-            f"- Accuracy change: {_pct(summary['accuracy_change'])}",
+            f"- Accuracy change: {_pct(summary['accuracy_change'], signed=True)}",
             f"- Regressions: {summary['regressions']}",
             f"- Improvements: {summary['improvements']}",
             f"- Retention: {_pct(summary['retention_rate'])}",
@@ -79,7 +79,7 @@ def export_reports(comparison_path: Path, output: Path) -> list[Path]:
     )
     for cap, m in comparison["capabilities"].items():
         md.append(
-            f"| {cap} | {_pct(m['baseline_accuracy'])} | {_pct(m['adapted_accuracy'])} | {_pct(m['accuracy_change'])} | {m['regressions']} | {m['improvements']} |"
+            f"| {cap} | {_pct(m['baseline_accuracy'])} | {_pct(m['adapted_accuracy'])} | {_pct(m['accuracy_change'], signed=True)} | {m['regressions']} | {m['improvements']} |"
         )
     if target:
         md.extend(
@@ -238,7 +238,7 @@ def export_reports(comparison_path: Path, output: Path) -> list[Path]:
         for r in cases
     )
     metrics = "".join(
-        f'<span class="metric">{html.escape(label)}: {_pct(value)}</span>'
+        f'<span class="metric">{html.escape(label)}: {_pct(value, signed=(label == "accuracy change"))}</span>'
         for label, value in [
             ("baseline accuracy", summary["baseline_accuracy"]),
             ("adapted accuracy", summary["adapted_accuracy"]),
@@ -295,8 +295,10 @@ Adapted evaluation: {summary_time(comparison.get("timings", {}).get("adapted_eva
     return paths
 
 
-def _pct(value: Any) -> str:
-    return "N/A" if value is None else f"{value:+.1%}" if abs(value) < 1 else f"{value:.1%}"
+def _pct(value: Any, *, signed: bool = False) -> str:
+    if value is None:
+        return "N/A"
+    return f"{value:+.1%}" if signed else f"{value:.1%}"
 
 
 def summary_time(value: Any) -> str:

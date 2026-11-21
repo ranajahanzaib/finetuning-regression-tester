@@ -1,0 +1,11 @@
+{
+  "model": "fictional-demo-model",
+  "decoding": null,
+  "cases_hash": "17b17fe3fe28de997c2d240f3c8b3fd27f2133a28dc5c2f0ae0e7bdd22ce2472",
+  "adapter": null,
+  "resolved_model_revision": null,
+  "dataset_hashes": null,
+  "dataset_seed": null,
+  "dataset_version": null,
+  "environment": null
+}
