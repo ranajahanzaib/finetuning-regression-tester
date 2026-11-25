@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use FineTuning Regression Tester in research or teaching, please cite this software."
+title: "FineTuning Regression Tester"
+version: 0.1.0
+authors:
+  - family-names: Rana
+    given-names: Jahanzaib
+    orcid: "https://orcid.org/0009-0006-7085-0440"
+repository-code: "https://github.com/ranajahanzaib/finetuning-regression-tester"
+license: MIT
+abstract: "FineTuning Regression Tester compares a local language model before and after fine-tuning on the exact same held-out examples. It measures target-task gains, preserved capabilities, pass-to-fail regressions, and exact case-level output transitions."
+keywords:
+  - fine-tuning
+  - regression-testing
+  - language-models
+  - mlx
+  - evaluation
